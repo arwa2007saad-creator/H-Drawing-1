@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#F0B429">
+<meta name="description" content="تطبيق متابعة تحدي 80 جلسة لتعلم الرسم السريع بالقلم الرصاص">
+<title>تحدي 80 جلسة رسم</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Lemonada:wght@500;700&family=Tajawal:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#FAF6EE; --paper-deep:#F2ECDD; --ink:#2E2B27; --ink-soft:#5B5751;
+    --pencil:#F0B429; --pencil-deep:#C8910F; --sage:#7C9473; --sage-deep:#5F7556;
+    --line:rgba(46,43,39,0.12); --dot:rgba(46,43,39,0.10);
+    --radius-sketch:255px 18px 225px 18px / 18px 225px 18px 255px;
+  }
+  *{ box-sizing:border-box; }
+  body{
+    margin:0; background-color:var(--paper);
+    background-image:radial-gradient(var(--dot) 1.1px, transparent 1.1px);
+    background-size:18px 18px; color:var(--ink);
+    font-family:'Tajawal',sans-serif; min-height:100vh; padding:18px 14px 70px;
+  }
+  .wrap{ max-width:480px; margin:0 auto; }
+  h1,h2,h3{ font-family:'Lemonada','Tajawal',sans-serif; margin:0; }
+
+  .app-header{ text-align:center; padding:10px 0 18px; }
+  .app-header .pencil-icon{ font-size:34px; display:block; margin-bottom:4px; }
+  .app-header h1{ font-size:21px; font-weight:700; }
+  .app-header p{ margin:4px 0 0; color:var(--ink-soft); font-size:13px; }
+
+  .stats-card{ background:#fff; border:1.5px solid var(--line); border-radius:20px; padding:16px 18px; margin-bottom:14px; box-shadow:0 2px 0 var(--line); }
+  .stats-row{ display:flex; justify-content:space-between; align-items:baseline; margin-bottom:6px; }
+  .stats-row .label{ font-size:13px; color:var(--ink-soft); font-weight:500; }
+  .stats-row .value{ font-size:14px; font-weight:700; font-family:'Lemonada'; }
+  .bar-track{ background:var(--paper-deep); border-radius:20px; height:9px; overflow:hidden; margin-bottom:6px; }
+  .bar-fill{ height:100%; background:linear-gradient(90deg,var(--sage),var(--sage-deep)); border-radius:20px; transition:width .4s ease; }
+  .sub-stat{ font-size:11px; color:var(--ink-soft); margin:0 0 12px; }
+  .phase-pill{ display:inline-flex; align-items:center; gap:6px; background:var(--paper-deep); font-size:12.5px; font-weight:700; padding:6px 12px; border-radius:30px; }
+
+  .badges-row{ display:flex; flex-wrap:wrap; gap:8px; margin:14px 0; }
+  .badge{ flex:1 1 28%; min-width:88px; text-align:center; padding:9px 4px; background:#fff; border:1.5px dashed var(--line); border-radius:14px; opacity:.45; filter:grayscale(1); transition:all .3s ease; }
+  .badge.earned{ opacity:1; filter:none; border-color:var(--pencil); background:#FFF8E8; }
+  .badge .emoji{ font-size:18px; display:block; }
+  .badge .name{ font-size:9.5px; font-weight:700; margin-top:3px; line-height:1.25; color:var(--ink-soft); }
+  .badge.earned .name{ color:var(--pencil-deep); }
+
+  .today-card{ background:#fff; border:2px solid var(--ink); border-radius:var(--radius-sketch); padding:22px 22px 20px; margin-bottom:18px; position:relative; }
+  .today-card .ribbon{ position:absolute; top:-12px; right:18px; background:var(--pencil); color:var(--ink); font-size:11.5px; font-weight:700; padding:5px 12px; border-radius:20px; border:1.5px solid var(--ink); }
+  .today-card h2{ font-size:18px; margin:10px 0 2px; }
+  .today-card .meta{ font-size:12px; color:var(--ink-soft); margin-bottom:14px; }
+
+  .task-check{ display:flex; align-items:flex-start; gap:10px; padding:11px 0; border-top:1px dashed var(--line); cursor:pointer; }
+  .task-check:first-child{ border-top:none; }
+  .task-check .box{ width:23px; height:23px; border-radius:7px; border:2px solid var(--line); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:13px; color:#fff; margin-top:1px; transition:all .2s ease; }
+  .task-check.checked .box{ background:var(--sage); border-color:var(--sage); }
+  .task-check .label{ font-size:14.5px; line-height:1.55; }
+  .task-check.checked .label{ color:var(--ink-soft); }
+  .task-check .icon{ margin-left:3px; }
+  .task-check:focus-visible{ outline:3px solid var(--pencil); outline-offset:2px; border-radius:8px; }
+
+  .all-done-card{ background:#fff; border:2px solid var(--sage); border-radius:20px; padding:26px 20px; text-align:center; margin-bottom:18px; }
+  .all-done-card .emoji{ font-size:40px; }
+  .all-done-card h2{ font-size:19px; margin:8px 0 4px; }
+  .all-done-card p{ font-size:13.5px; color:var(--ink-soft); margin:0; }
+
+  .toast{ position:fixed; top:14px; left:50%; transform:translateX(-50%); background:var(--ink); color:#fff; padding:10px 20px; border-radius:30px; font-size:13px; font-weight:700; z-index:50; box-shadow:0 4px 14px rgba(0,0,0,.2); animation:fadeInOut 2.2s ease forwards; max-width:90vw; text-align:center; }
+  @keyframes fadeInOut{ 0%{opacity:0; transform:translate(-50%,-8px);} 12%{opacity:1; transform:translate(-50%,0);} 82%{opacity:1;} 100%{opacity:0;} }
+
+  .section-title{ font-size:14px; font-weight:700; color:var(--ink-soft); margin:22px 4px 8px; }
+  .phase-group{ background:#fff; border:1.5px solid var(--line); border-radius:16px; margin-bottom:10px; overflow:hidden; }
+  .phase-head{ width:100%; display:flex; justify-content:space-between; align-items:center; padding:13px 16px; background:var(--paper-deep); border:none; cursor:pointer; font-family:'Tajawal'; text-align:right; }
+  .phase-head .left{ display:flex; align-items:center; gap:8px; }
+  .phase-head .emoji{ font-size:16px; }
+  .phase-head .title{ font-size:13.5px; font-weight:700; }
+  .phase-head .count{ font-size:12px; color:var(--ink-soft); font-weight:500; }
+  .phase-head .chev{ transition:transform .25s ease; font-size:12px; color:var(--ink-soft); }
+  .phase-group.open .chev{ transform:rotate(180deg); }
+  .phase-body{ max-height:0; overflow:hidden; transition:max-height .3s ease; }
+  .phase-group.open .phase-body{ max-height:8000px; }
+
+  .session-row{ padding:11px 16px; border-top:1px solid var(--line); cursor:pointer; }
+  .session-row .row-top{ display:flex; align-items:center; gap:10px; }
+  .mini-check{ width:19px; height:19px; border-radius:6px; border:2px solid var(--line); flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:11px; color:#fff; }
+  .mini-check.checked{ background:var(--sage); border-color:var(--sage); }
+  .session-row .s-title{ font-size:13.5px; font-weight:500; flex:1; }
+  .session-row .s-title.checked-text{ color:var(--ink-soft); text-decoration:line-through; }
+  .session-row .s-id{ font-size:10.5px; color:var(--ink-soft); background:var(--paper); padding:2px 7px; border-radius:10px; flex-shrink:0; }
+  .session-detail{ display:none; padding:4px 4px 4px 29px; }
+  .session-row.expanded .session-detail{ display:block; }
+  .session-detail .task-check{ padding:8px 0; }
+  .session-detail .label{ font-size:13px; }
+
+  .tip{ font-size:12px; color:var(--ink-soft); text-align:center; margin:20px 10px 10px; line-height:1.6; }
+  .footer-actions{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:6px; }
+  .ghost-btn{ background:none; border:1.5px solid var(--line); color:var(--ink-soft); font-size:12px; font-weight:700; padding:8px 14px; border-radius:30px; cursor:pointer; font-family:'Tajawal'; }
+  .ghost-btn:hover{ border-color:var(--ink-soft); }
+  .save-note{ font-size:11px; color:var(--sage-deep); text-align:center; margin-top:10px; }
+
+  .loading{ text-align:center; padding:60px 0; color:var(--ink-soft); font-size:14px; }
+
+  @media (prefers-reduced-motion: reduce){ *{ transition:none!important; animation:none!important; } }
+</style>
+</head>
+<body>
+<div class="wrap" id="app"><div class="loading">جاري تحميل تقدمك... ✏️</div></div>
+<input type="file" id="import-input" accept="application/json" style="display:none">
+
+<script>
+const STORAGE_KEY = 'drawing80sessions-progress';
+
+/* ---------- Storage layer: works both inside Claude.ai (window.storage)
+   and as a standalone deployed site, e.g. GitHub Pages (localStorage) ---------- */
+const hasClaudeStorage = (typeof window.storage !== 'undefined') && window.storage && typeof window.storage.get === 'function';
+
+async function storageGet(key){
+  if(hasClaudeStorage){
+    try{ const r = await window.storage.get(key, false); return r ? r.value : null; }
+    catch(e){ return null; }
+  }
+  try{ return localStorage.getItem(key); } catch(e){ return null; }
+}
+async function storageSet(key, value){
+  if(hasClaudeStorage){
+    try{ await window.storage.set(key, value, false); return true; } catch(e){ return false; }
+  }
+  try{ localStorage.setItem(key, value); return true; } catch(e){ return false; }
+}
+
+/* ---------- Curriculum data ---------- */
+const phases = [
+  { id:1, name:'الأساسيات', emoji:'✏️', badge:'أساسيات قوية', range:[1,16] },
+  { id:2, name:'الأشكال والنسب', emoji:'📐', badge:'خبيرة الأشكال', range:[17,28] },
+  { id:3, name:'الظل والقيمة اللونية', emoji:'🌗', badge:'سيدة الظل', range:[29,44] },
+  { id:4, name:'المنظور والعمق', emoji:'🏙️', badge:'سيدة المنظور', range:[45,54] },
+  { id:5, name:'السرعة وطلاقة السكتش', emoji:'⚡', badge:'سكتش سريع', range:[55,70] },
+  { id:6, name:'الأسلوب والثقة', emoji:'🎨', badge:'فنانة واثقة', range:[71,80] },
+];
+
+const sessions = [
+{id:1,title:'تحكم القلم - خطوط مستقيمة',watch:'فيديو "pencil control lines exercises"',practice:'صفحة خطوط أفقية ورأسية بدون رفع الإيد',draw:'3 حاجات بخطوط مستقيمة بسيطة (كوباية، علبة، كتاب)'},
+{id:2,title:'تحكم القلم - دوائر ومنحنيات',watch:'فيديو "drawing circles and curves practice"',practice:'صفحة دوائر ومنحنيات متنوعة الحجم',draw:'حاجة دائرية الشكل (كوباية من فوق، صحن، ساعة حائط)'},
+{id:3,title:'الخط الواثق (Ghosting)',watch:'فيديو "ghosting technique drawing"',practice:'حركي إيدك في الهوا 3 مرات قبل كل خط',draw:'5 سكتشات سريعة (دقيقة لكل واحد) لحاجات حواليكي'},
+{id:4,title:'الضغط على القلم',watch:'فيديو "pencil line weight variation"',practice:'خط واحد طول الصفحة، من تقيل لخفيف تدريجيًا',draw:'حاجة برسمة خط واحد بس متنوع السمك'},
+{id:5,title:'تبسيط الأشكال - 1',watch:'أول درس من "Draw A Box"',practice:'بسّطي 5 حاجات حواليكي لأشكال هندسية',draw:'ركن من أوضتك بأشكال هندسية بسيطة'},
+{id:6,title:'تبسيط الأشكال - 2',watch:'ثاني درس من "Draw A Box"',practice:'ارسمي مكعب بسيط بخطوط خفيفة',draw:'حاجة فيها شكل صندوق حواليكي (علبة، كتاب مقفول)'},
+{id:7,title:'النسب الأساسية',watch:'فيديو "basic proportions for drawing beginners"',practice:'قارني حجم حاجتين جنب بعض على الورقة',draw:'استيل لايف بسيط لـ3 حاجات، اهتمي بحجمهم النسبي'},
+{id:8,title:'القياس بالقلم',watch:'فيديو "how to measure proportions with a pencil"',practice:'استخدمي قلمك كأداة قياس لحاجة قدامك',draw:'نفس الحاجة بنسب مظبوطة باستخدام تقنية القياس'},
+{id:9,title:'الكونتور العمياء',watch:'فيديو "blind contour drawing exercise"',practice:'ارسمي إيدك من غير ما تشوفي الورقة، 3 مرات',draw:'كونتور عادي (وانتي شايفة الورقة) لحاجة فيها تفاصيل'},
+{id:10,title:'الكونتور البطيئة',watch:'فيديو "slow contour drawing technique"',practice:'ارسمي حافة حاجة واحدة ببطء شديد، خط متصل',draw:'حذاء أو شنطة بنفس التقنية'},
+{id:11,title:'المساحة السالبة - 1',watch:'فيديو "negative space drawing technique"',practice:'ارسمي الفراغات حوالين كرسي بدل الكرسي نفسه',draw:'شماعة أو نبات بنفس الفكرة'},
+{id:12,title:'المساحة السالبة - 2',watch:'مفيش فيديو، طبّقي اللي اتعلمتيه',practice:'ارسمي الفراغات بين أصابع إيدك',draw:'كرسي بقوائمه باستخدام المساحة السالبة بس'},
+{id:13,title:'تمرين دقيقتين',watch:'مفيش فيديو',practice:'تايمر دقيقتين، ارسمي حاجة قدامك',draw:'3 حاجات مختلفة كل واحدة في دقيقتين بس'},
+{id:14,title:'تمرين 5 دقايق',watch:'مفيش فيديو',practice:'تايمر 5 دقايق لنفس الحاجة اللي رسمتيها قبل كده',draw:'قارني السكتش الجديد بالقديم - إيه الفرق؟'},
+{id:15,title:'التكستشر الأساسي',watch:'فيديو "cross hatching تقنية"',practice:'جربي تكسير وتكسير متقاطع في صفحة تمرين',draw:'حاجة عندها ملمس واضح (هدوم مكرمشة، سلة خوص)'},
+{id:16,title:'مراجعة المرحلة الأولى 🎉',watch:'راجعي أول سكتش رسمتيه في الجلسة 1',practice:'مفيش تمرين، خدي وقتك',draw:'ركن كامل من حواليكي بكل اللي اتعلمتيه لحد دلوقتي'},
+{id:17,title:'الأشكال المركبة',watch:'فيديو "drawing complex objects from basic shapes"',practice:'حللي حاجة معقدة لأشكال بسيطة قبل الرسم',draw:'تليفون أو سماعة بنفس الطريقة'},
+{id:18,title:'نسب الإيد',watch:'فيديو "hand proportions for beginners"',practice:'ارسمي إيدك في أوضاع مختلفة بخطوط بسيطة',draw:'إيدك وانتي بتمسكي حاجة (قلم، كوباية)'},
+{id:19,title:'الأشياء الأسطوانية',watch:'فيديو "drawing cylinders perspective basics"',practice:'ارسمي أسطوانة بسيطة بخط الإهليلج العلوي',draw:'حاجة أسطوانية الشكل (كوباية، عمود، شمعة)'},
+{id:20,title:'المخروط والكورة',watch:'فيديو "drawing cones and spheres"',practice:'ارسمي مخروط وكورة بأشكال بسيطة',draw:'حاجة مخروطية أو كروية حواليكي'},
+{id:21,title:'تركيب الأشكال مع بعض',watch:'مفيش فيديو',practice:'ادمجي شكلين بسيطين في رسمة واحدة',draw:'حاجة مركبة من أكتر من شكل (كوباية بمقبض، كرسي)'},
+{id:22,title:'النباتات والورق',watch:'فيديو "drawing leaves and plants simple"',practice:'ارسمي 5 أوراق شجر بأشكال مختلفة',draw:'نبات في أصيص قدامك أو حواليكي'},
+{id:23,title:'الفاكهة والخضار',watch:'مفيش فيديو',practice:'لاحظي شكل وملمس فاكهة قدامك قبل الرسم',draw:'3 قطع فاكهة أو خضار مختلفة الشكل'},
+{id:24,title:'الأقمشة والطيات',watch:'فيديو "drawing fabric folds basics"',practice:'ارسمي طيات بسيطة على قطعة قماش أو فوطة',draw:'هدوم ملقاة على كرسي أو سرير بطياتها'},
+{id:25,title:'الأشياء المعدنية',watch:'فيديو "drawing reflective metal objects"',practice:'لاحظي أماكن اللمعان على ملعقة أو حاجة معدنية',draw:'حاجة معدنية (ملعقة، مفتاح) بالانعكاسات بتاعتها'},
+{id:26,title:'الزجاج والشفافية',watch:'فيديو "drawing glass objects tips"',practice:'لاحظي إزاي الضوء بيعدي من حاجة زجاجية',draw:'كوباية زجاج أو إكسسوار زجاجي قدامك'},
+{id:27,title:'حيوان أليف أو صورة',watch:'فيديو "simple animal sketching for beginners"',practice:'بسّطي شكل حيوان لأشكال أساسية أول',draw:'حيوانك الأليف لو عندك، أو حيوان من صورة'},
+{id:28,title:'مراجعة المرحلة التانية 🎉',watch:'راجعي سكتشات المرحلة دي كلها',practice:'مفيش تمرين',draw:'استيل لايف متنوع (فاكهة + قماش + حاجة معدنية)'},
+{id:29,title:'سلم القيم اللونية',watch:'فيديو "value scale pencil drawing"',practice:'سلم من 10 درجات من الأفتح للأغمق',draw:'حاجة بيضا بمستوى تظليل واحد فاتح بس'},
+{id:30,title:'الظل على الكورة',watch:'فيديو "shading a sphere tutorial"',practice:'دايرة مظللة زي كورة (هايلايت وظل)',draw:'حاجة دائرية حقيقية (تفاحة، كورة، برتقالة)'},
+{id:31,title:'الظل على الأسطوانة',watch:'فيديو "shading a cylinder tutorial"',practice:'ظللي أسطوانة بسيطة برسمتك',draw:'كوباية أو حاجة أسطوانية بتظليلها الكامل'},
+{id:32,title:'الظل الساقط',watch:'فيديو "cast shadow drawing basics"',practice:'راقبي ظل حاجة على الترابيزة لدقيقة قبل الرسم',draw:'حاجة مع الظل الساقط بتاعها كامل'},
+{id:33,title:'التكسير - خفيف لكتيف',watch:'راجعي فيديو التكسير اللي شفتيه قبل كده',practice:'3 مربعات بكثافة تكسير مختلفة',draw:'3 حاجات صغيرة كل واحدة بمستوى تظليل مختلف'},
+{id:34,title:'التظليل الناعم',watch:'فيديو "smooth pencil shading blending technique"',practice:'تدرّج من فاتح لغامق بسلاسة',draw:'حاجة ناعمة الملمس بتظليل متدرج ناعم'},
+{id:35,title:'مصدر ضوء واحد',watch:'فيديو "single light source drawing"',practice:'حطي حاجة جنب مصدر ضوء واحد ولاحظي الظل',draw:'نفس الحاجة بكل تدرجات الظل بتاعتها'},
+{id:36,title:'مصدرين ضوء',watch:'فيديو "drawing with two light sources"',practice:'لاحظي الفرق لما يبقى فيه مصدرين ضوء',draw:'حاجة بمصدرين ضوء مختلفين (لمبة + نافذة)'},
+{id:37,title:'الظل على الأقمشة',watch:'مفيش فيديو',practice:'ظللي طيات قماش بسيطة',draw:'هدوم أو فوطة بتظليل طياتها كامل'},
+{id:38,title:'تظليل الوجه (اختياري)',watch:'فيديو "basic face shading tutorial"',practice:'بيضاوي الوجه مع تظليل بسيط جدًا',draw:'وجه بسيط بتظليل خفيف، من غير ضغط على نفسك'},
+{id:39,title:'القيمة اللونية في استيل لايف',watch:'مفيش فيديو',practice:'رتبي 3 حاجات بإضاءة واضحة قبل الرسم',draw:'استيل لايف كامل بكل درجات التظليل'},
+{id:40,title:'تظليل سريع للسكتشات',watch:'مفيش فيديو، طبّقي اللي اتعلمتيه',practice:'تايمر 5 دقايق لكل سكتش',draw:'3 سكتشات سريعة بتظليل خفيف، 5 دقايق لكل واحدة'},
+{id:41,title:'التباين العالي',watch:'فيديو "high contrast pencil drawing"',practice:'ظللي حاجة بأغمق غامق وأفتح فاتح بس، من غير وسط',draw:'حاجة بنفس أسلوب التباين العالي'},
+{id:42,title:'الانعكاسات والظلال مع بعض',watch:'مفيش فيديو',practice:'لاحظي حاجة لامعة وظلها مع بعض',draw:'حاجة معدنية أو لامعة بظلها كامل'},
+{id:43,title:'الخط والظل في مشهد واحد',watch:'مفيش فيديو، دمجي كل اللي اتعلمتيه',practice:'اختاري زاوية في البيت فيها مصدر ضوء واضح',draw:'ركن من البيت بالخط والتظليل مع بعض'},
+{id:44,title:'مراجعة المرحلة التالتة 🎉',watch:'راجعي سكتشات المرحلة دي كلها',practice:'مفيش تمرين',draw:'استيل لايف كامل بتظليل احترافي'},
+{id:45,title:'منظور نقطة تلاشي واحدة',watch:'فيديو "one point perspective basics"',practice:'ارسمي خط أفق ونقطة تلاشي وكام خط منها',draw:'ممر أو طرقة في البيت بمنظور نقطة واحدة'},
+{id:46,title:'مكعب بمنظور نقطة واحدة',watch:'مفيش فيديو',practice:'ارسمي مكعب باستخدام نقطة التلاشي',draw:'صندوق أو كتاب بنفس التقنية'},
+{id:47,title:'منظور نقطتين تلاشي',watch:'فيديو "two point perspective basics"',practice:'ارسمي مكعب بنقطتين تلاشي',draw:'ركن من غرفة أو مبنى بمنظور نقطتين'},
+{id:48,title:'العمق بالحجم',watch:'فيديو "depth through size drawing"',practice:'3 حاجات متشابهة بأحجام متناقصة لإحساس بالبعد',draw:'ممر طويل أو شارع فيه إحساس بالعمق'},
+{id:49,title:'العمق بالتظليل',watch:'فيديو "atmospheric perspective drawing"',practice:'ظللي حاجة قريبة غامق وحاجة بعيدة فاتح',draw:'منظر فيه طبقات (قريب - متوسط - بعيد)'},
+{id:50,title:'منظور داخلي (غرفة)',watch:'مفيش فيديو',practice:'حددي نقطة التلاشي لأوضتك',draw:'أوضتك كاملة بمنظور صحيح'},
+{id:51,title:'منظور خارجي (شارع)',watch:'مفيش فيديو',practice:'لاحظي إزاي المباني بتصغر مع البعد من الشباك',draw:'منظر شارع من شباكك بمنظور بسيط'},
+{id:52,title:'الأثاث بمنظور',watch:'مفيش فيديو',practice:'ارسمي كرسي أو ترابيزة بأبعادها الصحيحة',draw:'قطعة أثاث حقيقية قدامك بمنظور دقيق'},
+{id:53,title:'مشهد كامل بمنظور وتظليل',watch:'مفيش فيديو',practice:'ادمجي المنظور مع التظليل في رسمة واحدة',draw:'ركن من البيت بمنظور وتظليل كامل'},
+{id:54,title:'مراجعة المرحلة الرابعة 🎉',watch:'راجعي سكتشات المنظور كلها',practice:'مفيش تمرين',draw:'مشهد بمنظور (داخلي أو خارجي) باحترافية'},
+{id:55,title:'مقدمة الجيستشر',watch:'فيديو "gesture drawing for beginners"',practice:'10 سكتشات سريعة جدًا (30 ثانية لكل واحد)',draw:'سكتش جيستشر لحد قاعد قدامك (أو في صورة)'},
+{id:56,title:'جيستشر لحاجات متحركة',watch:'مفيش فيديو',practice:'ارسمي حاجة بتتحرك ببطء (مروحة، ستارة) بخطوط سريعة',draw:'نفس الفكرة لحاجة تانية متحركة'},
+{id:57,title:'أساسيات Urban Sketching',watch:'فيديو "urban sketching tutorial for beginners"',practice:'راقبي المنظر من شباك أو بلكونة دقيقتين',draw:'المنظر من الشباك أو البلكونة بتاعتك'},
+{id:58,title:'سكتش سريع للمطبخ',watch:'مفيش فيديو',practice:'اختاري ركن في المطبخ فيه أكتر من حاجة',draw:'المطبخ أو جزء منه في سكتش سريع'},
+{id:59,title:'سكتش الناس - 1',watch:'فيديو "quick figure sketching tips"',practice:'شكل إنسان بسيط (بيضاوي وخطوط) 5 مرات',draw:'حد قاعد في مكان عام أو في صورة، سكتش سريع'},
+{id:60,title:'سكتش الناس - 2',watch:'مفيش فيديو',practice:'ركزي على وضعية الجسم بس من غير تفاصيل وش',draw:'3 أشخاص في أوضاع مختلفة من صور'},
+{id:61,title:'سكتش في مكان مزدحم',watch:'مفيش فيديو، طبّقي بس',practice:'اختاري مكان فيه أكتر من حاجة وراقبيه شوية',draw:'المشهد كله بعناصره المختلفة في سكتش واحد'},
+{id:62,title:'تحدي السرعة - 20 دقيقة',watch:'مفيش فيديو',practice:'تايمر 20 دقيقة بالظبط',draw:'حاولي 10 سكتشات صغيرة في الـ20 دقيقة دول'},
+{id:63,title:'تحدي السرعة - 10 دقايق',watch:'مفيش فيديو',practice:'تايمر 10 دقايق',draw:'حاولي 5 سكتشات في الـ10 دقايق، أسرع من المرة اللي فاتت'},
+{id:64,title:'الإحساس بالمشهد',watch:'فيديو "loose sketching atmosphere tips"',practice:'خطوط مرتخية من غير قلق على الدقة',draw:'مكان بيحسسك بإحساس معين بخطوط حرة'},
+{id:65,title:'سكتش منظر خارجي',watch:'مفيش فيديو',practice:'لو تقدري اخرجي بالبلوكنوت 10 دقايق للملاحظة',draw:'منظر من الشارع أو حديقة قريبة'},
+{id:66,title:'سكتش المقهى',watch:'فيديو "cafe sketching tips"',practice:'لو تقدري اقعدي في مكان عام وراقبي شوية',draw:'ركن من مقهى أو مكان عام (حقيقي أو من صورة)'},
+{id:67,title:'السرعة + التظليل مع بعض',watch:'مفيش فيديو',practice:'تايمر 8 دقايق',draw:'سكتش بتظليل خفيف وسريع في الـ8 دقايق'},
+{id:68,title:'سكتش متعدد العناصر',watch:'مفيش فيديو',practice:'اختاري 4-5 حاجات صغيرة مختلفة',draw:'كل الحاجات دي في صفحة واحدة، كل واحدة سكتش منفصل'},
+{id:69,title:'ارسمي وانتي بتبصّي على الموضوع',watch:'مفيش فيديو',practice:'ارسمي وشوفي الموضوع أكتر من ما تشوفي الورقة',draw:'حاجة قدامك بنفس التقنية دي'},
+{id:70,title:'صفحة سكتشبوك كاملة 🎉',watch:'راجعي سكتشات المرحلة دي كلها',practice:'مفيش تمرين',draw:'صفحة فيها كذا سكتش صغير زي صفحات الـ urban sketchers'},
+{id:71,title:'ادرسي أسلوب فنان بتحبيه',watch:'دوّري على فنان سكتش بتحبي شغله على إنستجرام أو بينترست',practice:'قلّدي أسلوب خطوطه في صفحة تمرين',draw:'حاجة بأسلوب قريب من اللي بتحبيه'},
+{id:72,title:'تجربة أسلوب تاني',watch:'دوّري على فنان مختلف تمامًا عن اللي شفتيه قبل كده',practice:'قارني بين الأسلوبين - إيه اللي بيعجبك أكتر؟',draw:'نفس الحاجة بأسلوب الفنان التاني'},
+{id:73,title:'اختيار أدواتك المفضلة',watch:'مفيش فيديو',practice:'جربي رسم بقلم رصاص مختلف الطراوة',draw:'حاجة بسيطة بالقلم الجديد، حددي إيه اللي بتفضليه'},
+{id:74,title:'مشهد معقد',watch:'مفيش فيديو',practice:'اختاري مكان فيه تفاصيل كتير (مطبخ كامل، شارع)',draw:'المشهد كامل بكل الأدوات اللي اتعلمتيها'},
+{id:75,title:'يوم حر',watch:'مفيش فيديو',practice:'مفيش تمرين',draw:'أي حاجة بتحبيها انتي، من غير أي قيود'},
+{id:76,title:'تكرار وملاحظة التطور',watch:'مفيش فيديو',practice:'ارسمي نفس الحاجة 5 مرات ورا بعض',draw:'قارني أول رسمة بآخر رسمة - هتلاحظي فرق واضح'},
+{id:77,title:'سريع وبطيء مع بعض',watch:'مفيش فيديو',practice:'مفيش تمرين منفصل',draw:'سكتش سريع (5 دقايق) وسكتش مفصّل (20 دقيقة) لنفس الحاجة، قارني'},
+{id:78,title:'موضوع شخصي يهمك',watch:'مفيش فيديو',practice:'فكري في حاجة أو حد مهم بالنسبالك',draw:'ارسمي حاجة ليها معنى شخصي ليكي'},
+{id:79,title:'تجهيز التحفة الأخيرة',watch:'راجعي كل الصور اللي عجبتك من رحلتك',practice:'اختاري الموضوع اللي هترسميه آخر جلسة',draw:'تخطيط أولي (sketch) للرسمة النهائية'},
+{id:80,title:'التحدي النهائي - الجلسة 80 🏆',watch:'راجعي أول سكتش رسمتيه في الجلسة 1',practice:'خدي وقتك، مفيش استعجال',draw:'رسمتك النهائية - أفضل حاجة تقدري ترسميها دلوقتي'},
+];
+
+/* ---------- App state ---------- */
+let state = { tasks: {} };
+let toast = null;
+let expandedPhases = {};
+let expandedRows = {};
+let saveTick = 0;
+
+function phaseOf(id){ return phases.find(p => id >= p.range[0] && id <= p.range[1]); }
+function isTaskDone(id,key){ return !!(state.tasks[id] && state.tasks[id][key]); }
+function isSessionComplete(id){ return isTaskDone(id,'watch') && isTaskDone(id,'practice') && isTaskDone(id,'draw'); }
+
+async function loadState(){
+  try{
+    const raw = await storageGet(STORAGE_KEY);
+    if(raw){ const parsed = JSON.parse(raw); if(parsed && parsed.tasks) state = parsed; }
+  }catch(e){ /* corrupted or missing - start fresh */ }
+  render();
+}
+async function saveState(){
+  const ok = await storageSet(STORAGE_KEY, JSON.stringify(state));
+  saveTick++;
+  if(!ok){
+    const el = document.getElementById('save-note');
+    if(el) el.textContent = 'تعذّر الحفظ - تأكدي إن المتصفح مش في وضع التصفح الخفي';
+  }
+}
+
+async function toggleTask(id, key, ev){
+  if(ev){ ev.stopPropagation(); }
+  const wasComplete = isSessionComplete(id);
+  if(!state.tasks[id]) state.tasks[id] = {};
+  state.tasks[id][key] = !state.tasks[id][key];
+  const nowComplete = isSessionComplete(id);
+  if(!wasComplete && nowComplete){
+    const s = sessions.find(x=>x.id===id);
+    toast = `🎉 خلصتي جلسة ${id}: ${s.title}!`;
+    setTimeout(()=>{ toast=null; render(); }, 2200);
+  }
+  await saveState();
+  render();
+}
+function handleCheckKey(ev, id, key){
+  if(ev.key === 'Enter' || ev.key === ' '){ ev.preventDefault(); toggleTask(id, key, ev); }
+}
+
+function togglePhase(pid){ expandedPhases[pid] = !expandedPhases[pid]; render(); }
+function toggleRow(id, ev){ if(ev) ev.stopPropagation(); expandedRows[id] = !expandedRows[id]; render(); }
+
+function taskCheck(sessionId, key, icon, word, text){
+  const checked = isTaskDone(sessionId, key);
+  return `<div class="task-check ${checked?'checked':''}" role="checkbox" aria-checked="${checked}" tabindex="0"
+            onclick="toggleTask(${sessionId}, '${key}', event)"
+            onkeydown="handleCheckKey(event, ${sessionId}, '${key}')">
+    <span class="box">${checked?'✓':''}</span>
+    <span class="label"><span class="icon">${icon}</span><b>${word}:</b> ${text}</span>
+  </div>`;
+}
+function sessionChecks(s){
+  return taskCheck(s.id,'watch','👁️','شاهدي',s.watch) + taskCheck(s.id,'practice','✋','اتمرني',s.practice) + taskCheck(s.id,'draw','✏️','ارسمي',s.draw);
+}
+
+function render(){
+  const app = document.getElementById('app');
+  const completedSessions = sessions.filter(s=>isSessionComplete(s.id)).length;
+  const totalTasksDone = sessions.reduce((sum,s)=> sum + ['watch','practice','draw'].filter(k=>isTaskDone(s.id,k)).length, 0);
+  const current = sessions.find(s=>!isSessionComplete(s.id));
+  const earnedPhases = phases.filter(p=>{
+    for(let i=p.range[0]; i<=p.range[1]; i++) if(!isSessionComplete(i)) return false;
+    return true;
+  }).map(p=>p.id);
+
+  let html = `
+    ${toast ? `<div class="toast" role="status">${toast}</div>` : ''}
+    <div class="app-header">
+      <span class="pencil-icon">📓</span>
+      <h1>تحدي 80 جلسة رسم</h1>
+      <p>رحلتك للسكتش السريع والجميل بالقلم الرصاص</p>
+    </div>
+
+    <div class="stats-card">
+      <div class="stats-row"><span class="label">الجلسات المكتملة</span><span class="value">${completedSessions} من 80</span></div>
+      <div class="bar-track"><div class="bar-fill" style="width:${(completedSessions/80)*100}%"></div></div>
+      <p class="sub-stat">إجمالي الخطوات المنجزة: ${totalTasksDone} من 240</p>
+      ${current ? `<div class="phase-pill">${phaseOf(current.id).emoji} ${phaseOf(current.id).name}</div>` : ''}
+    </div>
+
+    <div class="badges-row">
+      ${phases.map(p=>`
+        <div class="badge ${earnedPhases.includes(p.id)?'earned':''}">
+          <span class="emoji">${p.emoji}</span>
+          <span class="name">${p.badge}</span>
+        </div>`).join('')}
+    </div>
+  `;
+
+  if(current){
+    const ph = phaseOf(current.id);
+    html += `
+      <div class="today-card">
+        <span class="ribbon">جلسة ${current.id} من 80</span>
+        <h2>${current.title}</h2>
+        <div class="meta">${ph.emoji} ${ph.name}</div>
+        ${sessionChecks(current)}
+      </div>
+    `;
+  } else {
+    html += `
+      <div class="all-done-card">
+        <span class="emoji">🏆</span>
+        <h2>خلصتي الـ80 جلسة!</h2>
+        <p>240 خطوة اتعملت. افتخري بنفسك - ده مجهود حقيقي.</p>
+      </div>
+    `;
+  }
+
+  html += `<div class="section-title">كل الجلسات</div>`;
+
+  phases.forEach(p=>{
+    const phaseSessions = sessions.filter(s=>s.id>=p.range[0] && s.id<=p.range[1]);
+    const doneInPhase = phaseSessions.filter(s=>isSessionComplete(s.id)).length;
+    const isOpen = !!expandedPhases[p.id];
+    html += `
+      <div class="phase-group ${isOpen?'open':''}">
+        <button class="phase-head" onclick="togglePhase(${p.id})" aria-expanded="${isOpen}">
+          <span class="left"><span class="emoji">${p.emoji}</span><span class="title">${p.name}</span></span>
+          <span class="left"><span class="count">${doneInPhase}/${phaseSessions.length}</span><span class="chev">▾</span></span>
+        </button>
+        <div class="phase-body">
+          ${phaseSessions.map(s=>{
+            const complete = isSessionComplete(s.id);
+            const rowOpen = !!expandedRows[s.id];
+            return `
+              <div class="session-row ${rowOpen?'expanded':''}" onclick="toggleRow(${s.id})">
+                <div class="row-top">
+                  <span class="mini-check ${complete?'checked':''}">${complete?'✓':''}</span>
+                  <span class="s-title ${complete?'checked-text':''}">${s.title}</span>
+                  <span class="s-id">${s.id}</span>
+                </div>
+                <div class="session-detail">${sessionChecks(s)}</div>
+              </div>`;
+          }).join('')}
+        </div>
+      </div>`;
+  });
+
+  html += `
+    <p class="tip">💡 كل خطوة ليها مربعها الخاص - علّمي خطوة واحدة في كل مرة من غير ما تتشتتي. تقدمك بيتحفظ على طول في المتصفح ده.</p>
+    <div class="footer-actions">
+      <button class="ghost-btn" onclick="exportBackup()">⬇️ تصدير نسخة احتياطية</button>
+      <button class="ghost-btn" onclick="document.getElementById('import-input').click()">⬆️ استيراد نسخة</button>
+      <button class="ghost-btn" onclick="resetProgress()">🗑️ إعادة الضبط</button>
+    </div>
+    <p class="save-note" id="save-note">آخر حفظ تلقائي ✓</p>
+  `;
+
+  app.innerHTML = html;
+}
+
+function exportBackup(){
+  const blob = new Blob([JSON.stringify(state, null, 2)], {type:'application/json'});
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'drawing-80-progress-backup.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+}
+
+document.getElementById('import-input').addEventListener('change', function(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async function(ev){
+    try{
+      const parsed = JSON.parse(ev.target.result);
+      if(!parsed || typeof parsed !== 'object' || !parsed.tasks) throw new Error('invalid');
+      state = parsed;
+      await saveState();
+      render();
+    }catch(err){
+      alert('الملف ده مش نسخة احتياطية صحيحة من التطبيق.');
+    }
+  };
+  reader.readAsText(file);
+  e.target.value = '';
+});
+
+async function resetProgress(){
+  if(!confirm('متأكدة إنك عايزة تمسحي كل التقدم؟ يفضّل تصدّري نسخة احتياطية الأول.')) return;
+  state = { tasks: {} };
+  expandedPhases = {}; expandedRows = {};
+  await saveState();
+  render();
+}
+
+if('serviceWorker' in navigator){
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  });
+}
+
+loadState();
+</script>
+</body>
+</html>
